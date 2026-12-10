@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conferente de entregas</title>
+<meta name="claude:search" content="Protótipo de página que confere se vídeos atendem aos requisitos de um briefing (formato, resolução, duração e peso). Resultado em cartões estilo árbitro: verde aprovado, vermelho falha, amarelo revisar. Parecido com um checklist de entrega para transmissões esportivas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#f1f4ee;--surface:#fff;--ink:#14231c;--muted:#52635a;--line:#cdd7cf;--field:#0f3d2e;--field-ink:#f1f4ee;--ok:#1d7a45;--fail:#c62f27;--warn:#8a6a00;--warn-bg:#fbe9a6;--ok-bg:#d8efdf;--fail-bg:#f8d9d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1914;--surface:#15241d;--ink:#e8efe9;--muted:#9db0a5;--line:#2c4237;--field:#0a2b20;--field-ink:#e8efe9;--ok:#5fd08a;--fail:#ff8a80;--warn:#f5c400;--warn-bg:#3a3205;--ok-bg:#12351f;--fail-bg:#3d1714}}
+:root[data-theme="dark"]{--bg:#0d1914;--surface:#15241d;--ink:#e8efe9;--muted:#9db0a5;--line:#2c4237;--field:#0a2b20;--field-ink:#e8efe9;--ok:#5fd08a;--fail:#ff8a80;--warn:#f5c400;--warn-bg:#3a3205;--ok-bg:#12351f;--fail-bg:#3d1714}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header{background:var(--field);color:var(--field-ink);padding:28px 20px 24px}
+header div,main{max-width:1040px;margin:0 auto}
+h1{font:700 clamp(2rem,6vw,3.2rem)/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:60ch;opacity:.9}
+main{padding:20px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:340px minmax(0,1fr)}}
+section{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px}
+h2{font:700 1.4rem/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 12px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 3px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 9px}
+textarea{min-height:90px;resize:vertical}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.pick{font:500 .95rem "IBM Plex Sans",sans-serif;cursor:pointer;border:1px solid var(--field);background:var(--field);color:var(--field-ink);border-radius:4px;padding:9px 14px;margin-top:10px;display:inline-block}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:6px;padding:26px 16px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--ok);background:var(--ok-bg)}
+.drop input{display:none}
+#msg{min-height:1.4em;margin:8px 0 0;font-size:.9rem;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:6px;margin-top:14px;overflow:hidden}
+.card h3{margin:0;padding:10px 14px;font:700 1.15rem "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card h3 span{overflow-wrap:anywhere}
+.v-ok h3{background:var(--ok-bg);color:var(--ok)}.v-fail h3{background:var(--fail-bg);color:var(--fail)}.v-warn h3{background:var(--warn-bg);color:var(--warn)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:7px 14px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted)}
+.tag{font-weight:500;white-space:nowrap}
+.t-ok{color:var(--ok)}.t-fail{color:var(--fail)}.t-warn{color:var(--warn)}
+.human{padding:10px 14px;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+.human ul{margin:4px 0 0;padding-left:20px}
+.note{font-size:.85rem;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Conferente de entregas</h1>
+<p>Escreva os requisitos do briefing, solte os vídeos e veja o que está dentro do combinado antes de publicar.</p>
+</div></header>
+<main>
+<section aria-labelledby="h-req">
+<h2 id="h-req">Requisitos do briefing</h2>
+<label for="ext">Formatos aceitos (separados por vírgula)</label><input id="ext" value="mp4">
+<div class="pair"><div><label for="w">Largura (px)</label><input id="w" type="number" value="1080"></div><div><label for="h">Altura (px)</label><input id="h" type="number" value="1920"></div></div>
+<div class="pair"><div><label for="dmin">Duração mínima (s)</label><input id="dmin" type="number" value="15"></div><div><label for="dmax">Duração máxima (s)</label><input id="dmax" type="number" value="60"></div></div>
+<label for="mb">Peso máximo (MB)</label><input id="mb" type="number" value="50">
+<label for="codecs">Codecs de vídeo aceitos (só com o motor Java)</label><input id="codecs" value="h264">
+<label><input id="audio" type="checkbox" checked style="width:auto"> Áudio obrigatório (só com o motor Java)</label>
+<label for="json">Ou cole o JSON de requisitos que a IA devolveu</label>
+<textarea id="json" placeholder='{"container":["mp4"],"largura":1080,...}'></textarea>
+<button id="load" type="button">Carregar JSON</button>
+<label for="brief">Briefing (para montar o prompt da IA)</label>
+<textarea id="brief" placeholder="Cole aqui o texto do briefing"></textarea>
+<button id="copy" class="alt" type="button">Copiar prompt com briefing</button>
+<p id="msg" role="status"></p>
+</section>
+<section aria-labelledby="h-res">
+<h2 id="h-res">Vídeos para conferir</h2>
+<label class="drop" id="drop" tabindex="0">Solte os vídeos aqui ou <u>escolha os arquivos</u><input id="files" type="file" accept="video/*,.mov,.mkv" multiple></label>
+<div id="out" aria-live="polite"></div>
+<p class="note">Esta página mede o que o navegador consegue ler: formato, resolução, duração e peso. Codec e áudio ficam marcados como “Revisar” porque dependem do motor em Java com ffprobe, e legenda, logo e direitos de imagem precisam de revisão humana. Os vídeos não saem do seu computador.</p>
+</section>
+</main>
+<script>
+var $=function(s){return document.querySelector(s)};
+var HUMAN=["Legenda em português do Brasil queimada na imagem","Logo do patrocinador nos primeiros 3 segundos","Ausência de imagens de terceiros sem autorização"];
+var human=HUMAN.slice();
+var PROMPT="Você é um assistente de conferência de entregas de vídeo.\nLeia o briefing abaixo e extraia os requisitos em JSON, usando exatamente estas chaves: container (lista de extensões), video_codec (lista), largura, altura, duracao_min_s, duracao_max_s, peso_max_mb, audio_obrigatorio (true/false), revisao_humana (lista do que não dá para medir só com metadados) e duvidas.\nRegras: use apenas o que está no briefing; se faltar algo, use null e liste em duvidas; não invente requisitos; responda somente com o JSON.\n\nBRIEFING:\n";
+function say(t){$("#msg").textContent=t}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function req(){return{ext:$("#ext").value.split(",").map(function(x){return x.trim().toLowerCase().replace(".","")}).filter(Boolean),w:+$("#w").value,h:+$("#h").value,dmin:+$("#dmin").value,dmax:+$("#dmax").value,mb:+$("#mb").value,codecs:$("#codecs").value.split(",").map(function(x){return x.trim().toLowerCase()}).filter(Boolean),audio:$("#audio").checked}}
+$("#load").onclick=function(){
+  try{
+    var j=JSON.parse($("#json").value);
+    if(Array.isArray(j.container))$("#ext").value=j.container.join(", ");
+    if(j.largura)$("#w").value=j.largura;if(j.altura)$("#h").value=j.altura;
+    if(j.duracao_min_s!=null)$("#dmin").value=j.duracao_min_s;if(j.duracao_max_s!=null)$("#dmax").value=j.duracao_max_s;
+    if(j.peso_max_mb!=null)$("#mb").value=j.peso_max_mb;if(Array.isArray(j.video_codec))$("#codecs").value=j.video_codec.join(", ");if(j.audio_obrigatorio!=null)$("#audio").checked=!!j.audio_obrigatorio;
+    if(Array.isArray(j.revisao_humana)&&j.revisao_humana.length)human=j.revisao_humana;
+    var d=(j.duvidas||[]).length;
+    say(d?"JSON carregado, com "+d+" dúvida(s) apontada(s) pela IA. Confira os campos.":"JSON carregado.");
+  }catch(e){say("Não foi possível ler o JSON: confira vírgulas, aspas e se há texto fora das chaves.")}
+};
+$("#copy").onclick=function(){
+  var t=PROMPT+($("#brief").value||"(cole o briefing aqui)");
+  var done=function(){say("Prompt copiado. Cole na sua IA e traga o JSON de volta.")};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){$("#json").value=t;say("Cópia bloqueada: o prompt foi colocado no campo de JSON para você copiar à mão.")})}
+  else{$("#json").value=t;say("Cópia bloqueada: o prompt foi colocado no campo de JSON para você copiar à mão.")}
+};
+function meta(f){
+  return new Promise(function(res){
+    var v=document.createElement("video"),u=URL.createObjectURL(f),done=false;
+    function end(r){if(done)return;done=true;URL.revokeObjectURL(u);res(r)}
+    v.preload="metadata";v.muted=true;
+    v.onloadedmetadata=function(){end({d:v.duration,w:v.videoWidth,h:v.videoHeight})};
+    v.onerror=function(){end(null)};
+    setTimeout(function(){end(null)},8000);
+    v.src=u;
+  });
+}
+async function conferir(f,r){
+  if(MOTOR){try{var q=new URLSearchParams({nome:f.name,ext:r.ext.join(","),codecs:r.codecs.join(","),w:r.w,h:r.h,dmin:r.dmin,dmax:r.dmax,mb:r.mb,audio:r.audio?1:0});var resp=await fetch("/conferir?"+q,{method:"POST",body:f});if(resp.ok)return await resp.json()}catch(e){}}
+  var m=await meta(f),ext=(f.name.split(".").pop()||"").toLowerCase(),mb=f.size/1e6,rows=[];
+  function add(n,st,found,exp){rows.push({n:n,st:st,found:found,exp:exp})}
+  add("Formato",r.ext.indexOf(ext)>=0?"ok":"fail",ext,r.ext.join("/"));
+  if(m){
+    add("Resolução",(m.w===r.w&&m.h===r.h)?"ok":"fail",m.w+"x"+m.h,r.w+"x"+r.h);
+    add("Duração",(m.d>=r.dmin&&m.d<=r.dmax)?"ok":"fail",Math.round(m.d)+" s",r.dmin+"–"+r.dmax+" s");
+  }else{
+    add("Resolução","warn","o navegador não leu o vídeo",r.w+"x"+r.h);
+    add("Duração","warn","o navegador não leu o vídeo",r.dmin+"–"+r.dmax+" s");
+  }
+  add("Peso",mb<=r.mb?"ok":"fail",mb.toFixed(1)+" MB","até "+r.mb+" MB");
+  add("Codec e áudio","warn","não informado pelo navegador","conferir no motor Java");
+  return rows;
+}
+var LABEL={ok:"OK",fail:"Falha",warn:"Revisar"};
+function mostrar(f,rows){
+  var fail=rows.some(function(x){return x.st==="fail"}),warn=rows.some(function(x){return x.st==="warn"});
+  var cls=fail?"v-fail":(warn?"v-warn":"v-ok");
+  var card=el("div","card "+cls),h=el("h3"),verdict=fail?"Reprovado":(warn?"Sem falhas, falta revisar":"Aprovado");
+  h.appendChild(el("span","",f.name));h.appendChild(el("span","",verdict));card.appendChild(h);
+  var wrap=el("div","scroll"),t=el("table"),hd=el("tr");
+  ["Item","Encontrado","Esperado","Situação"].forEach(function(x){hd.appendChild(el("th","",x))});t.appendChild(hd);
+  rows.forEach(function(x){var tr=el("tr");tr.appendChild(el("td","",x.n));tr.appendChild(el("td","",x.found));tr.appendChild(el("td","",x.exp));tr.appendChild(el("td","tag t-"+x.st,LABEL[x.st]));t.appendChild(tr)});
+  wrap.appendChild(t);card.appendChild(wrap);
+  var hu=el("div","human");hu.appendChild(el("div","","Pendente de revisão humana:"));var ul=el("ul");human.forEach(function(x){ul.appendChild(el("li","",x))});hu.appendChild(ul);card.appendChild(hu);
+  $("#out").appendChild(card);
+}
+async function rodar(list){
+  var r=req();$("#out").textContent="";
+  if(!list.length)return;
+  say("Conferindo "+list.length+" arquivo(s)…");
+  for(var i=0;i<list.length;i++){mostrar(list[i],await conferir(list[i],r))}
+  say("Pronto. Altere os requisitos e solte os vídeos de novo para repetir.");
+}
+var MOTOR=false;
+fetch("/ping").then(function(r){return r.text()}).then(function(t){if(t==="ok-motor-java"){MOTOR=true;$("#h-res").textContent="Vídeos para conferir (motor Java conectado)"}}).catch(function(){});
+var drop=$("#drop"),inp=$("#files");
+inp.onchange=function(){rodar(Array.from(inp.files))};
+["dragenter","dragover"].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.add("over")})});
+["dragleave","drop"].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.remove("over")})});
+drop.addEventListener("drop",function(ev){rodar(Array.from(ev.dataTransfer.files))});
+drop.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();inp.click()}});
+</script>
+</body>
+</html>
